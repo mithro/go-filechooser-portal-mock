@@ -44,7 +44,11 @@ func StartSession() (*Session, error) {
 	// --nofork keeps the daemon as our child; --print-address writes the bus
 	// address as the first line of stdout. stderr is inherited so daemon
 	// diagnostics stay visible and never block on a full pipe.
-	cmd := exec.Command(daemon, "--session", "--print-address", "--nofork")
+	args := []string{"--session", "--print-address", "--nofork"}
+	if listen := listenAddress(os.Getenv("XDG_RUNTIME_DIR")); listen != "" {
+		args = append(args, "--address="+listen)
+	}
+	cmd := exec.Command(daemon, args...)
 	cmd.Stdout = writer
 	cmd.Stderr = os.Stderr
 	release, err := startChild(cmd)
@@ -87,3 +91,40 @@ func (s *Session) Close() error {
 
 // Done is closed when the dbus-daemon process has exited.
 func (s *Session) Done() <-chan struct{} { return s.exited }
+
+const maxRuntimeDirLen = 107 - len("/dbus-XXXXXXXXXX")
+
+// listenAddress returns the address a private bus should listen on, or "" to
+// leave it to dbus-daemon's own configuration.
+//
+// The stock session configuration puts the socket in /tmp. The user's runtime
+// directory is the better home when there is one: it is private to the user,
+// and it is where session-lifetime sockets are meant to live.
+func listenAddress(runtimeDir string) string {
+	if info, err := os.Stat(runtimeDir); runtimeDir == "" || err != nil || !info.IsDir() {
+		return ""
+	}
+	// A Unix socket path is limited to 107 bytes, and the daemon appends
+	// "/dbus-" plus ten random characters. In a directory too deep for that it
+	// would fail to start, so leave it to its default instead.
+	if len(runtimeDir) > maxRuntimeDirLen {
+		return ""
+	}
+	// D-Bus address values may only carry these bytes unescaped.
+	const hex = "0123456789abcdef"
+	var b strings.Builder
+	b.WriteString("unix:dir=")
+	for i := 0; i < len(runtimeDir); i++ {
+		c := runtimeDir[i]
+		switch {
+		case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9',
+			c == '-', c == '_', c == '/', c == '.', c == '\\', c == '*':
+			b.WriteByte(c)
+		default:
+			b.WriteByte('%')
+			b.WriteByte(hex[c>>4])
+			b.WriteByte(hex[c&0x0f])
+		}
+	}
+	return b.String()
+}
