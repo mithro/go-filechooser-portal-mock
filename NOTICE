@@ -1,0 +1,6 @@
+go-filechooser-portal-mock
+Copyright 2026 Tim Ansell
+
+A pure Go implementation of filechooser-portal-mock
+(https://github.com/mithro/filechooser-portal-mock), which was originally
+developed within the "youtube-shortcuts" project.

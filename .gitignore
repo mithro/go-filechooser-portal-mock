@@ -1,0 +1,20 @@
+# Binaries and test output
+*.exe
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Local build output
+/filechooser-portal
+/dist/
+
+# Worktrees and scratch
+.worktrees/
+.superpowers/
+tmp/
+*.log
