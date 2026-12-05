@@ -34,7 +34,34 @@ open/save file dialog routed through the portal.
         "user picked file:///path/you/configured"
 ```
 
-## Installation
+## Install
+
+On Debian and Raspberry Pi OS, from the apt repository (amd64, i386, arm64,
+armhf and riscv64):
+
+```
+sudo install -d -m0755 /etc/apt/keyrings
+curl -fsSL https://mith.ro/go-filechooser-portal-mock/go-filechooser-portal-mock.gpg | sudo tee /etc/apt/keyrings/go-filechooser-portal-mock.gpg > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/go-filechooser-portal-mock.gpg] https://mith.ro/go-filechooser-portal-mock/trixie/ ./" \
+  | sudo tee /etc/apt/sources.list.d/go-filechooser-portal-mock.list
+sudo apt update
+sudo apt install filechooser-portal-mock
+```
+
+The suites are `trixie`, `forky` and `sid`, plus `raspbian-trixie` and
+`raspbian-forky`; use the one matching your system in the `deb` line.
+
+The repository's signing key has the fingerprint
+`14C0 2E7F 49F0 E41A 0A3A  949A 24F8 02DE 8D1D 3B78`.
+
+Every push to `main` is a build: it publishes the packages to the apt
+repository and creates a
+[GitHub Release](https://github.com/mithro/go-filechooser-portal-mock/releases)
+tagged `build-<version>`, which also carries a static binary per architecture
+(`filechooser-portal-linux-<arch>`) and `SHA256SUMS`. The `vX.Y` tags are made
+by hand.
+
+Or with Go:
 
 ```bash
 go install github.com/mithro/go-filechooser-portal-mock/cmd/filechooser-portal@latest
