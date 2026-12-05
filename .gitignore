@@ -17,4 +17,5 @@ go.work.sum
 .worktrees/
 .superpowers/
 tmp/
+_tmp/
 *.log
